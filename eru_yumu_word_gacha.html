@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eru &amp; yumu 会話ワードガチャ</title>
+<style>
+  :root { color-scheme: dark; --bg:#101522; --panel:#1b2435; --muted:#aab5c8; --text:#f5f7fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:24px 14px 40px; font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:var(--text); background:radial-gradient(ellipse at top,#263653 0%,#101522 62%); }
+  main { width:min(760px,100%); margin:auto; }
+  header { text-align:center; margin:10px 0 24px; }
+  h1 { font-size:clamp(25px,6vw,36px); margin:8px 0; }
+  header p,.hint,.count { color:var(--muted); }
+  .tag { display:inline-block; padding:5px 11px; border:1px solid #65728a; border-radius:999px; font-size:12px; letter-spacing:.12em; }
+  .players { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .card { padding:18px; border-radius:20px; background:rgba(27,36,53,.94); border:1px solid #344159; box-shadow:0 12px 32px #0003; }
+  .eru { border-top:4px solid #4ba6ff; }
+  .yumu { border-top:4px solid #46d6a0; }
+  .player-label { font-size:12px; color:var(--muted); letter-spacing:.12em; }
+  h2 { margin:5px 0 15px; font-size:25px; }
+  .word { min-height:132px; display:flex; align-items:center; justify-content:center; text-align:center; padding:18px 12px; margin:0 0 14px; border-radius:15px; background:#101827; border:1px solid #344159; font-size:clamp(20px,4vw,27px); font-weight:750; line-height:1.5; overflow-wrap:anywhere; }
+  button { width:100%; border:0; border-radius:13px; padding:14px 12px; color:#07111d; font-size:16px; font-weight:750; cursor:pointer; transition:transform .08s,filter .15s; }
+  button:hover { filter:brightness(1.08); }
+  button:active { transform:scale(.98); }
+  .eru button { background:#65b6ff; }
+  .yumu button { background:#63e0ad; }
+  .count { font-size:12px; margin:10px 0 0; }
+  .rules { margin-top:18px; padding:18px; background:rgba(27,36,53,.85); border:1px solid #344159; border-radius:18px; line-height:1.8; }
+  .rules h3 { margin:0 0 6px; }
+  .rules ul { margin:6px 0 0; padding-left:1.4em; }
+  .reset { margin-top:16px; background:#344159; color:var(--text); }
+  @media(max-width:560px) { .players { grid-template-columns:1fr; } .card { padding:16px; } .word { min-height:100px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="tag">MIXED WORD CHALLENGE</span>
+    <h1>🎲 2人用・会話ワードガチャ</h1>
+    <p>自然な言葉からカオスな言葉まで！会話にこっそり混ぜ込もう。</p>
+  </header>
+  <section class="players" aria-label="プレイヤー">
+    <article class="card eru">
+      <div class="player-label">PLAYER 1</div>
+      <h2>Eru</h2>
+      <div class="word" id="eruWord" aria-live="polite">？？？</div>
+      <button type="button" id="eruDraw">🎲 Eruの言葉を引く</button>
+      <p class="count">抽選回数：<span id="eruCount">0</span>回</p>
+    </article>
+    <article class="card yumu">
+      <div class="player-label">PLAYER 2</div>
+      <h2>yumu</h2>
+      <div class="word" id="yumuWord" aria-live="polite">？？？</div>
+      <button type="button" id="yumuDraw">🎲 yumuの言葉を引く</button>
+      <p class="count">抽選回数：<span id="yumuCount">0</span>回</p>
+    </article>
+  </section>
+  <section class="rules">
+    <h3>💬 遊び方</h3>
+    <ul>
+      <li>それぞれボタンを押してワードを引く。</li>
+      <li>引いた言葉を会話の中で必ず使う。</li>
+      <li>相手に気づかれずに使えたら成功！</li>
+      <li>不自然すぎて相手を笑わせたらボーナスポイント！</li>
+    </ul>
+  </section>
+  <button class="reset" type="button" id="reset">↻ 両方リセット</button>
+</main>
+<script>
+const eruWords = [
+"そういえば","ちなみに","実はね","ところで","ぶっちゃけ","正直なところ","なんとなくだけど","もしかして","絶対に","たしかに","それなら","そう考えると","個人的には","本音を言うと","逆に","まさか","気のせいかな","一応ね","昨日さ","今だから言えるけど","どうしても","まさかの","突然だけど","それよりも","なんでかというと","聞いてほしいんだけど","奇跡的に","マヨネーズの反乱","古代文明の靴下","空飛ぶ味噌汁","概念上のカニ","ナポリタン裁判","伝説の左ひざ","未確認飛行ポテト","筋肉質なプリン","野生の領収書","異次元の町内会","全自動土下座機","銀河系の納豆","反抗期の電子レンジ","高級な石ころ","カリスマ白菜","宇宙人の健康診断","超高速カタツムリ","巨大化した爪楊枝","裏切りの炊飯器","歩く確定申告","魔界の自治会","伝説の寝癖","絶対零度の布団","七色のじゃがいも","無限に続く月曜日","深海魚の会議","謎の第三者","逆立ちした消しゴム","黄金のしゃもじ","情熱的な輪ゴム","地球最後のコロッケ","透明な大根","神々の暇つぶし"
+];
+const yumuWords = [
+"そうなんだよね","わかる","それは面白いね","実は私も","ちょっと待って","どういうこと？","それで思い出した","私もそう思う","聞いて聞いて","なんか嬉しい","それは知らなかった","絶対そうだと思った","まさかそんなことが","もう一回言って","それは困ったね","なんとかなるよ","ちょっと気になる","本当にありがとう","それは秘密","今すぐ行きたい","一緒にやろうよ","今日は帰りたくない","実は寂しかった","君にだけ教える","急に眠くなった","ポテトが食べたい","世界を救いたい","一旦落ち着こう","どうしてこうなった","全力で謝りたい","結婚するしかない","冷蔵庫に謝ってほしい","昨日、鳩と会議した","靴下が片方だけない","プリンに裏切られた","私は概念です","実はカニと契約している","君の背後に大根がいる","今から盆踊りを始めよう","一生のお願い、石を褒めて","その話は白菜に聞いて","宇宙人に監視されている","急に石になりたくなった","一旦、味噌汁に相談しよう","世界征服を諦めた","私の中の小さなおじさんが","実は昨日、分裂した","今すぐ布団に帰りたい","全てはしゃもじの計画通り","君はまだ本当の豆腐を知らない","地球の管理者に電話する","今日は重力が強い気がする","今ここで歴史を変える","その靴下には秘密がある","私には冷蔵庫の声が聞こえる","実は王族の末裔なんだ","伝説を作りたい","一緒に冒険しよう","もう限界かもしれない","ちょっと甘えたい","本当はずっと言いたかった","なんだか懐かしいね","それだけは譲れない","明日から本気を出す","私の計算では白菜が勝つ","この会話は国際問題だ","一旦ポテトに聞いてみよう","実は昨日、魔王を採用した","私が責任を取ります","それは運命かもしれない","まさか君も同じとは","ちょっと自信がある","今のは聞かなかったことにして"
+];
+let eruCount = 0, yumuCount = 0;
+function draw(words, wordId, countId) {
+  const word = words[Math.floor(Math.random() * words.length)];
+  document.getElementById(wordId).textContent = word;
+  if (countId === 'eruCount') eruCount++; else yumuCount++;
+  document.getElementById(countId).textContent = countId === 'eruCount' ? eruCount : yumuCount;
+}
+document.getElementById('eruDraw').addEventListener('click', () => draw(eruWords, 'eruWord', 'eruCount'));
+document.getElementById('yumuDraw').addEventListener('click', () => draw(yumuWords, 'yumuWord', 'yumuCount'));
+document.getElementById('reset').addEventListener('click', () => {
+  eruCount = 0; yumuCount = 0;
+  document.getElementById('eruWord').textContent = '？？？';
+  document.getElementById('yumuWord').textContent = '？？？';
+  document.getElementById('eruCount').textContent = '0';
+  document.getElementById('yumuCount').textContent = '0';
+});
+</script>
+</body>
+</html>
